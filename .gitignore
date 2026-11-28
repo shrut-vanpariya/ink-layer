@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build & packaging outputs
+dist/
+dist-electron/
+release/
+public/excalidraw-assets/
+*.tsbuildinfo
+
+# Environment & local secrets
+.env
+.env.*
+
+# Test & coverage outputs
+coverage/
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

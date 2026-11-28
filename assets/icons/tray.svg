@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-width="4"/>
+  <path
+    d="M 14 44 C 22 46, 24 26, 33 28 C 40 30, 40 40, 48 30"
+    fill="none"
+    stroke="#22D3EE"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <g transform="translate(46, 28) rotate(-40)">
+    <polygon points="0,0 6,-12 -6,-12" fill="#38BDF8"/>
+    <rect x="-6" y="-34" width="12" height="22" rx="4" fill="#F8FAFC"/>
+  </g>
+</svg>

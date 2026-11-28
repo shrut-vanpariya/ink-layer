@@ -1,0 +1,63 @@
+/*
+ * Genuine desktop transparency overrides for @excalidraw/excalidraw.
+ * Keeps all Excalidraw strokes, shapes, text, selection handles, and dialogs
+ * at full native opacity while keeping the canvas surface 100% transparent.
+ */
+
+html,
+body,
+#root,
+.inklayer-overlay-root {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.inklayer-overlay-root:not([data-canvas-backdrop="on"]) .excalidraw,
+.inklayer-overlay-root:not([data-canvas-backdrop="on"]) .excalidraw.theme--dark,
+.inklayer-overlay-root:not([data-canvas-backdrop="on"]) .excalidraw.theme--light {
+  --default-bg-color: transparent !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.inklayer-overlay-root:not([data-canvas-backdrop="on"]) .excalidraw .excalidraw-container,
+.inklayer-overlay-root:not([data-canvas-backdrop="on"]) .excalidraw .App,
+.inklayer-overlay-root:not([data-canvas-backdrop="on"]) .excalidraw .excalidraw__canvas-wrapper,
+.inklayer-overlay-root:not([data-canvas-backdrop="on"]) .excalidraw .excalidraw__canvas,
+.inklayer-overlay-root:not([data-canvas-backdrop="on"]) .excalidraw canvas {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/*
+ * Hide Excalidraw's built-in chrome bars since InkLayer provides a dedicated
+ * floating toolbar window, while keeping native dialogs, HelpDialog (?),
+ * QuickSearch (Ctrl+F), CommandPalette (Ctrl+/), ContextMenu, and text editor intact.
+ */
+.inklayer-overlay-root .excalidraw .App-menu_top,
+.inklayer-overlay-root .excalidraw .App-menu_left,
+.inklayer-overlay-root .excalidraw .App-toolbar-container,
+.inklayer-overlay-root .excalidraw .layer-ui__wrapper__top-right,
+.inklayer-overlay-root .excalidraw .layer-ui__wrapper__footer-right,
+.inklayer-overlay-root .excalidraw .Island.App-menu__left,
+.inklayer-overlay-root .excalidraw .disable-zen-mode {
+  display: none !important;
+}
+
+/*
+ * Keep footer-left off-screen (rather than display:none) so Excalidraw's native
+ * undo/redo buttons stay mounted in the DOM and can be queried for disabled state
+ * or clicked programmatically from the floating toolbar.
+ */
+.inklayer-overlay-root .excalidraw .layer-ui__wrapper__footer-left {
+  position: fixed !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
