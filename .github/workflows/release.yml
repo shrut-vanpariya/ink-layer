@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (for example v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag & verify version match
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $pkgVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $cleanTag = $tag.TrimStart('v')
+          if ($cleanTag -ne $pkgVersion) {
+            throw "Tag '$tag' does not match package.json version '$pkgVersion'. Update package.json and src/shared/defaults.ts first."
+          }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$pkgVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Build Windows installer
+        run: npm run dist
+
+      - name: Package portable zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "release/win-unpacked/*" -DestinationPath "release/InkLayer-Portable-${{ steps.meta.outputs.version }}-x64.zip" -Force
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: InkLayer ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            release/InkLayer-Setup-*-x64.exe
+            release/InkLayer-Portable-*-x64.zip

@@ -6,10 +6,14 @@
 
 A lightweight, transparent desktop annotation app powered by **Excalidraw**: sketch arrows, diagrams, highlights, and notes directly over any application on your screen.
 
-[![Version](https://img.shields.io/badge/version-1.0.0-6965db?style=flat-square)](#)
-[![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-1b1b1f?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-1.0.0-6965db?style=flat-square)](https://github.com/shrut-vanpariya/ink-layer/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-1b1b1f?style=flat-square)](https://github.com/shrut-vanpariya/ink-layer/releases/latest)
 [![Engine](https://img.shields.io/badge/engine-Excalidraw%200.18-403e6a?style=flat-square)](#)
-[![Local First](https://img.shields.io/badge/privacy-100%25%20local--first-2f9e44?style=flat-square)](#)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2f9e44?style=flat-square)](LICENSE)
+
+<br />
+
+**[Download for Windows 11 (x64)](https://github.com/shrut-vanpariya/ink-layer/releases/latest)**
 
 <br />
 
@@ -84,7 +88,17 @@ A lightweight, transparent desktop annotation app powered by **Excalidraw**: ske
 
 ---
 
-## Getting Started
+## Download & Install
+
+Grab the latest Windows 11 (x64) build from [GitHub Releases](https://github.com/shrut-vanpariya/ink-layer/releases/latest):
+- **`InkLayer-Setup-1.0.0-x64.exe`**: Standard Windows installer with Start Menu & Desktop shortcuts.
+- **`InkLayer-Portable-1.0.0-x64.zip`**: Portable unpacked archive, extract and run `InkLayer.exe` with zero install.
+
+> Note: Since the Windows binary is not code-signed yet, Microsoft Defender SmartScreen may show a prompt on first launch; click **More info** -> **Run anyway**.
+
+---
+
+## Build from Source
 
 ### Prerequisites
 - **Node.js** 20+
