@@ -43,6 +43,7 @@ export interface ToolbarPosition {
 }
 
 export type ToolbarOrientation = 'horizontal' | 'vertical';
+export type TargetDisplayPreference = 'primary' | number;
 
 export interface TriggerAnchorRect {
   x: number;
@@ -82,6 +83,7 @@ export interface AppSettings {
   toolbarPosition: ToolbarPosition | null;
   toolbarCollapsed: boolean;
   toolbarOrientation: ToolbarOrientation;
+  targetDisplay: TargetDisplayPreference;
   showZoomControls: boolean;
   theme: ThemeMode;
   canvasBackdropEnabled: boolean;
@@ -162,6 +164,7 @@ export interface AppRuntimeStatus {
   activePopover: ActivePopoverKind;
   shortcutStatus: ShortcutRegistrationStatus;
   desktopLayout: DesktopLayout;
+  activeDisplay: MonitorInfo | null;
   settings: AppSettings;
   overlayState: OverlayStateSnapshot;
 }

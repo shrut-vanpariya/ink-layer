@@ -53,7 +53,13 @@ export default function PopoverView() {
     const observer = new ResizeObserver(reportSize);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [activePopover, status?.overlayState.activeTool, status?.overlayState.backgroundColor, status?.settings.canvasBackdropEnabled]);
+  }, [
+    activePopover,
+    status?.overlayState.activeTool,
+    status?.overlayState.backgroundColor,
+    status?.settings.canvasBackdropEnabled,
+    status?.desktopLayout.displays.length,
+  ]);
 
   if (!status || activePopover === 'none') {
     return <div className="h-screen w-screen bg-transparent" />;
@@ -106,6 +112,12 @@ export default function PopoverView() {
             theme={theme}
             canvasBackdropEnabled={canvasBackdropEnabled}
             canvasBackdropColor={canvasBackdropColor}
+            displays={status.desktopLayout.displays}
+            targetDisplay={status.settings.targetDisplay}
+            onSelectDisplay={(target) => {
+              void window.inklayer.updateSettings({ targetDisplay: target });
+              void window.inklayer.closePopover(true);
+            }}
             onCommand={(cmd, focusAfter) => {
               sendCommand(cmd, focusAfter);
               void window.inklayer.closePopover(focusAfter !== false);

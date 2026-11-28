@@ -236,6 +236,40 @@ export class ToolbarWindowController {
     });
   }
 
+  /** Moves the floating toolbar onto `display` if its center is currently outside that monitor. */
+  moveToDisplay(display: MonitorInfo): ToolbarPosition | null {
+    const win = this.getWindow();
+    const wa = display.workArea;
+    const centerX = this.anchorPos.x + this.pillSize.width / 2;
+    const centerY = this.anchorPos.y + this.pillSize.height / 2;
+    const insideDisplay =
+      centerX >= wa.x &&
+      centerX <= wa.x + wa.width &&
+      centerY >= wa.y &&
+      centerY <= wa.y + wa.height;
+
+    const targetPos = insideDisplay
+      ? clampWindowToWorkAreas(
+          this.anchorPos.x,
+          this.anchorPos.y,
+          this.pillSize.width,
+          this.pillSize.height,
+          [display],
+        )
+      : getDefaultToolbarPosition(this.pillSize.width, [display]);
+
+    this.anchorPos = targetPos;
+    if (win) {
+      this.applyBounds(win, {
+        x: targetPos.x,
+        y: targetPos.y,
+        width: this.pillSize.width,
+        height: this.pillSize.height,
+      });
+    }
+    return { ...this.anchorPos };
+  }
+
   private stopDragPolling(): void {
     if (this.dragPollTimer !== null) {
       clearInterval(this.dragPollTimer);

@@ -78,7 +78,7 @@ export const SLOPPINESS_PRESETS = [
   { label: 'Cartoonist', value: 2 },
 ] as const;
 
-export const CURRENT_SETTINGS_SCHEMA_VERSION = 3;
+export const CURRENT_SETTINGS_SCHEMA_VERSION = 1;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   settingsSchemaVersion: CURRENT_SETTINGS_SCHEMA_VERSION,
@@ -99,6 +99,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   toolbarPosition: null,
   toolbarCollapsed: false,
   toolbarOrientation: 'horizontal',
+  targetDisplay: 'primary',
   showZoomControls: true,
   theme: 'dark',
   canvasBackdropEnabled: false,

@@ -145,7 +145,11 @@ export default function SettingsView() {
 
         <main className="flex-1 overflow-y-auto p-6">
           {tab === 'general' && (
-            <GeneralTab settings={settings} onUpdate={updateSettings} />
+            <GeneralTab
+              settings={settings}
+              displays={status.desktopLayout.displays}
+              onUpdate={updateSettings}
+            />
           )}
           {tab === 'drawing' && (
             <DrawingTab settings={settings} onUpdate={updateSettings} />

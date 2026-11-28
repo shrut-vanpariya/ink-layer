@@ -88,6 +88,13 @@ export class OverlayWindowController {
     const win = this.getWindow();
     if (!win) return;
     win.setBounds(this.currentBounds);
+    // Re-apply once on the next tick so Windows WM_DPICHANGED updates mixed-DPI display bounds cleanly
+    setImmediate(() => {
+      const latest = this.getWindow();
+      if (latest) {
+        latest.setBounds(this.currentBounds);
+      }
+    });
   }
 
   applyInteractionMode(mode: InteractionMode, annotationsVisible: boolean): void {

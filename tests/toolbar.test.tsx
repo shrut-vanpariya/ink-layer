@@ -150,6 +150,24 @@ describe('ToolbarView & PopoverView', () => {
     expect(window.inklayer.updateSettings).toHaveBeenCalledWith({
       canvasBackdropEnabled: true,
     });
+    expect(screen.queryByText('Display 1')).not.toBeInTheDocument();
+
+    const dualStatus = createMockStatus({ activePopover: 'more' });
+    dualStatus.desktopLayout.displays.push({
+      id: 2,
+      bounds: { x: 1920, y: 0, width: 1920, height: 1080 },
+      workArea: { x: 1920, y: 0, width: 1920, height: 1032 },
+      scaleFactor: 1,
+      isPrimary: false,
+    });
+    window.inklayer = createMockBridge(dualStatus);
+
+    render(<PopoverView />);
+    await waitFor(() => {
+      expect(screen.getByText('Display 2')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Display 2'));
+    expect(window.inklayer.updateSettings).toHaveBeenCalledWith({ targetDisplay: 2 });
   });
 
   it('switches orientations and drives XP-Pen drag from OS cursor coordinates without Blink feedback jitter', async () => {

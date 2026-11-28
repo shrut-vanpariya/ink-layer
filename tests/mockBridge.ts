@@ -25,6 +25,13 @@ export function createMockStatus(
         },
       ],
     },
+    activeDisplay: {
+      id: 1,
+      bounds: { x: 0, y: 0, width: 1920, height: 1080 },
+      workArea: { x: 0, y: 0, width: 1920, height: 1032 },
+      scaleFactor: 1,
+      isPrimary: true,
+    },
     settings: { ...DEFAULT_SETTINGS },
     overlayState: {
       mode: 'drawing',

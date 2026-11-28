@@ -1,11 +1,16 @@
 import { Menu, Tray, nativeImage } from 'electron';
-import type { InteractionMode } from '../../shared/types';
+import type {
+  InteractionMode,
+  MonitorInfo,
+  TargetDisplayPreference,
+} from '../../shared/types';
 import { getAssetPath } from '../utils/paths';
 
 export interface TrayCallbacks {
   onOpenInkLayer: () => void;
   onToggleMode: () => void;
   onToggleVisibility: () => void;
+  onSelectDisplay: (target: TargetDisplayPreference) => void;
   onSaveAnnotations: () => void;
   onOpenSettings: () => void;
   onExit: () => void;
@@ -19,7 +24,13 @@ export class TrayManager {
     this.callbacks = callbacks;
   }
 
-  init(mode: InteractionMode, annotationsVisible: boolean, shortcuts: { toggleMode: string; toggleVisibility: string }): void {
+  init(
+    mode: InteractionMode,
+    annotationsVisible: boolean,
+    shortcuts: { toggleMode: string; toggleVisibility: string },
+    displays: ReadonlyArray<MonitorInfo> = [],
+    targetDisplay: TargetDisplayPreference = 'primary',
+  ): void {
     if (this.tray) return;
 
     const iconPath = getAssetPath('icons', 'tray.png');
@@ -34,13 +45,15 @@ export class TrayManager {
       this.callbacks.onOpenInkLayer();
     });
 
-    this.updateMenu(mode, annotationsVisible, shortcuts);
+    this.updateMenu(mode, annotationsVisible, shortcuts, displays, targetDisplay);
   }
 
   updateMenu(
     mode: InteractionMode,
     annotationsVisible: boolean,
     shortcuts: { toggleMode: string; toggleVisibility: string },
+    displays: ReadonlyArray<MonitorInfo> = [],
+    targetDisplay: TargetDisplayPreference = 'primary',
   ): void {
     if (!this.tray) return;
 
@@ -52,6 +65,30 @@ export class TrayManager {
     const visibilityLabel = annotationsVisible
       ? `Hide Annotations (${shortcuts.toggleVisibility})`
       : `Show Annotations (${shortcuts.toggleVisibility})`;
+
+    const displaySubmenu: Electron.MenuItemConstructorOptions[] =
+      displays.length > 1
+        ? [
+            {
+              label: 'Active Display',
+              submenu: [
+                {
+                  label: 'Primary Display (Auto)',
+                  type: 'radio',
+                  checked: targetDisplay === 'primary',
+                  click: () => this.callbacks.onSelectDisplay('primary'),
+                },
+                { type: 'separator' },
+                ...displays.map((d, index) => ({
+                  label: `Display ${index + 1}${d.isPrimary ? ' (Primary)' : ''} · ${d.bounds.width}×${d.bounds.height}`,
+                  type: 'radio' as const,
+                  checked: targetDisplay === d.id,
+                  click: () => this.callbacks.onSelectDisplay(d.id),
+                })),
+              ],
+            },
+          ]
+        : [];
 
     const menu = Menu.buildFromTemplate([
       {
@@ -71,6 +108,7 @@ export class TrayManager {
         checked: annotationsVisible,
         click: () => this.callbacks.onToggleVisibility(),
       },
+      ...displaySubmenu,
       {
         label: 'Save Annotations...',
         click: () => this.callbacks.onSaveAnnotations(),

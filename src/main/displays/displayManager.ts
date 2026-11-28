@@ -3,6 +3,7 @@ import type {
   DesktopLayout,
   DisplayRect,
   MonitorInfo,
+  TargetDisplayPreference,
   ToolbarOrientation,
   TriggerAnchorRect,
 } from '../../shared/types';
@@ -11,6 +12,34 @@ import type {
  * Computes the exact union bounding box across all connected displays.
  * Supports negative coordinates (monitors placed left of or above primary).
  */
+export function resolveTargetDisplay(
+  target: TargetDisplayPreference,
+  displays: ReadonlyArray<MonitorInfo>,
+): MonitorInfo | null {
+  if (displays.length === 0) {
+    return null;
+  }
+  const primary = displays.find((d) => d.isPrimary) ?? displays[0]!;
+  if (typeof target === 'number') {
+    return displays.find((d) => d.id === target) ?? primary;
+  }
+  return primary;
+}
+
+export function computeOverlayTargetBounds(
+  target: TargetDisplayPreference,
+  displays: ReadonlyArray<MonitorInfo>,
+): DisplayRect {
+  return (
+    resolveTargetDisplay(target, displays)?.bounds ?? {
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 1080,
+    }
+  );
+}
+
 export function computeVirtualDesktopBounds(
   displays: ReadonlyArray<{ bounds: DisplayRect }>,
 ): DisplayRect {

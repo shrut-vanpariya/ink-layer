@@ -42,21 +42,12 @@ export function sanitizeSettings(raw: unknown): AppSettings {
       ? { x: Math.round(input.toolbarPosition.x), y: Math.round(input.toolbarPosition.y) }
       : null;
 
-  const schemaVersion =
-    typeof input.settingsSchemaVersion === 'number'
-      ? input.settingsSchemaVersion
-      : 1;
-
-  const rawStrokeWidth =
+  const strokeWidth =
     typeof input.defaultStrokeWidth === 'number' &&
     input.defaultStrokeWidth >= 0.25 &&
     input.defaultStrokeWidth <= 20
       ? input.defaultStrokeWidth
       : DEFAULT_SETTINGS.defaultStrokeWidth;
-  const strokeWidth =
-    schemaVersion < CURRENT_SETTINGS_SCHEMA_VERSION && rawStrokeWidth === 2
-      ? DEFAULT_SETTINGS.defaultStrokeWidth
-      : rawStrokeWidth;
 
   const highlighterWidth =
     typeof input.highlighterStrokeWidth === 'number' &&
@@ -86,25 +77,16 @@ export function sanitizeSettings(raw: unknown): AppSettings {
       ? input.defaultRoughness
       : DEFAULT_SETTINGS.defaultRoughness;
 
-  const isLegacyPalette = schemaVersion < 2;
-  const rawPenColor =
+  const defaultPenColor =
     typeof input.defaultPenColor === 'string' && input.defaultPenColor.trim().length > 0
       ? input.defaultPenColor.trim()
       : DEFAULT_SETTINGS.defaultPenColor;
-  const defaultPenColor =
-    isLegacyPalette && rawPenColor.toUpperCase() === '#22D3EE'
-      ? DEFAULT_SETTINGS.defaultPenColor
-      : rawPenColor;
 
-  const rawHighlighterColor =
+  const defaultHighlighterColor =
     typeof input.defaultHighlighterColor === 'string' &&
     input.defaultHighlighterColor.trim().length > 0
       ? input.defaultHighlighterColor.trim()
       : DEFAULT_SETTINGS.defaultHighlighterColor;
-  const defaultHighlighterColor =
-    isLegacyPalette && rawHighlighterColor.toUpperCase() === '#FACC15'
-      ? DEFAULT_SETTINGS.defaultHighlighterColor
-      : rawHighlighterColor;
 
   return {
     settingsSchemaVersion: CURRENT_SETTINGS_SCHEMA_VERSION,
@@ -134,6 +116,10 @@ export function sanitizeSettings(raw: unknown): AppSettings {
     toolbarCollapsed: Boolean(input.toolbarCollapsed ?? DEFAULT_SETTINGS.toolbarCollapsed),
     toolbarOrientation:
       input.toolbarOrientation === 'vertical' ? 'vertical' : 'horizontal',
+    targetDisplay:
+      typeof input.targetDisplay === 'number' && Number.isFinite(input.targetDisplay)
+        ? input.targetDisplay
+        : 'primary',
     showZoomControls: Boolean(
       input.showZoomControls ?? DEFAULT_SETTINGS.showZoomControls,
     ),

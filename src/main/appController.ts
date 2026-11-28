@@ -12,8 +12,10 @@ import type {
   TriggerAnchorRect,
 } from '../shared/types';
 import {
+  computeOverlayTargetBounds,
   computePopoverWindowBounds,
   DisplayManager,
+  resolveTargetDisplay,
 } from './displays/displayManager';
 import { ShortcutManager } from './shortcuts/shortcutManager';
 import { StorageManager } from './storage/storageManager';
@@ -49,7 +51,9 @@ export class AppController {
     this.mode = this.settings.startInDrawingMode ? 'drawing' : 'click-through';
 
     const layout = this.displayManager.getDesktopLayout();
-    this.overlayController = new OverlayWindowController(layout.virtualBounds);
+    this.overlayController = new OverlayWindowController(
+      computeOverlayTargetBounds(this.settings.targetDisplay, layout.displays),
+    );
 
     this.overlayState = {
       mode: this.mode,
@@ -80,6 +84,7 @@ export class AppController {
       onOpenInkLayer: () => this.openInkLayer(),
       onToggleMode: () => this.toggleMode(),
       onToggleVisibility: () => this.toggleVisibility(),
+      onSelectDisplay: (targetDisplay) => void this.updateSettings({ targetDisplay }),
       onSaveAnnotations: () => {
         this.sendOverlayCommand({ type: 'request-export-excalidraw' }, false);
       },
@@ -104,12 +109,16 @@ export class AppController {
       keepToolbarAboveOverlay,
     );
 
+    const activeDisplay = resolveTargetDisplay(
+      this.settings.targetDisplay,
+      layout.displays,
+    );
     const savedPos = this.settings.rememberToolbarPosition
       ? this.settings.toolbarPosition
       : null;
 
     this.toolbarController.create(
-      layout.displays,
+      activeDisplay ? [activeDisplay] : layout.displays,
       savedPos,
       this.settings.showToolbarOnLaunch,
       {
@@ -127,14 +136,18 @@ export class AppController {
       }
     });
 
-    this.trayManager.init(this.mode, this.annotationsVisible, this.settings.shortcuts);
+    this.trayManager.init(
+      this.mode,
+      this.annotationsVisible,
+      this.settings.shortcuts,
+      layout.displays,
+      this.settings.targetDisplay,
+    );
     this.registerShortcuts();
     this.applyLoginItemSetting(this.settings.startWithWindows);
 
     this.displayManager.onLayoutChanged((nextLayout) => {
-      this.overlayController.updateBounds(nextLayout.virtualBounds);
-      this.toolbarController.clampToDisplays(nextLayout.displays);
-      this.toolbarController.ensureOnTop();
+      this.syncOverlayAndToolbarToTargetDisplay(nextLayout.displays, false);
       this.broadcastStatus();
     });
   }
@@ -160,6 +173,11 @@ export class AppController {
 
   getRuntimeStatus(): AppRuntimeStatus {
     const toolbarWin = this.toolbarController.getWindow();
+    const desktopLayout = this.displayManager.getDesktopLayout();
+    const activeDisplay = resolveTargetDisplay(
+      this.settings.targetDisplay,
+      desktopLayout.displays,
+    );
     return {
       version: APP_VERSION,
       mode: this.mode,
@@ -167,7 +185,8 @@ export class AppController {
       toolbarVisible: Boolean(toolbarWin && toolbarWin.isVisible()),
       activePopover: this.activePopover,
       shortcutStatus: this.shortcutManager.getStatus(),
-      desktopLayout: this.displayManager.getDesktopLayout(),
+      desktopLayout,
+      activeDisplay,
       settings: this.settings,
       overlayState: {
         ...this.overlayState,
@@ -189,6 +208,8 @@ export class AppController {
         this.mode,
         this.annotationsVisible,
         this.settings.shortcuts,
+        status.desktopLayout.displays,
+        this.settings.targetDisplay,
       );
     }
   }
@@ -285,9 +306,37 @@ export class AppController {
     return this.settings;
   }
 
+  private syncOverlayAndToolbarToTargetDisplay(
+    displays: ReturnType<DisplayManager['getDesktopLayout']>['displays'],
+    moveToolbarIfOutside: boolean,
+  ): void {
+    const targetBounds = computeOverlayTargetBounds(
+      this.settings.targetDisplay,
+      displays,
+    );
+    this.overlayController.updateBounds(targetBounds);
+
+    const activeDisplay = resolveTargetDisplay(this.settings.targetDisplay, displays);
+    if (activeDisplay && moveToolbarIfOutside) {
+      const nextPos = this.toolbarController.moveToDisplay(activeDisplay);
+      if (nextPos && this.settings.rememberToolbarPosition) {
+        this.settings = this.storageManager.saveSettings({
+          ...this.settings,
+          toolbarPosition: nextPos,
+        });
+      }
+    } else {
+      this.toolbarController.clampToDisplays(
+        activeDisplay ? [activeDisplay] : displays,
+      );
+    }
+    this.toolbarController.ensureOnTop();
+  }
+
   updateSettings(partial: Partial<AppSettings>): AppSettings {
     const prevShortcuts = this.settings.shortcuts;
     const prevStartWithWindows = this.settings.startWithWindows;
+    const prevTargetDisplay = this.settings.targetDisplay;
 
     const merged: AppSettings = {
       ...this.settings,
@@ -310,17 +359,28 @@ export class AppController {
       this.applyLoginItemSetting(this.settings.startWithWindows);
     }
 
+    if (prevTargetDisplay !== this.settings.targetDisplay) {
+      this.closePopover(false);
+      const layout = this.displayManager.getDesktopLayout();
+      this.syncOverlayAndToolbarToTargetDisplay(layout.displays, true);
+    }
+
     this.sendOverlayCommand({ type: 'apply-settings', settings: this.settings }, false);
     this.broadcastStatus();
     return this.settings;
   }
 
   resetSettings(): AppSettings {
+    const prevTargetDisplay = this.settings.targetDisplay;
     this.settings = this.storageManager.resetSettings({
       toolbarPosition: this.settings.toolbarPosition,
     });
     this.registerShortcuts();
     this.applyLoginItemSetting(this.settings.startWithWindows);
+    if (prevTargetDisplay !== this.settings.targetDisplay) {
+      const layout = this.displayManager.getDesktopLayout();
+      this.syncOverlayAndToolbarToTargetDisplay(layout.displays, true);
+    }
     this.sendOverlayCommand({ type: 'apply-settings', settings: this.settings }, false);
     this.broadcastStatus();
     return this.settings;

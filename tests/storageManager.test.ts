@@ -40,6 +40,7 @@ describe('StorageManager & sanitization', () => {
       penOnlyMode: true,
       toolbarPosition: { x: -420, y: 36 },
       toolbarOrientation: 'vertical',
+      targetDisplay: 2048,
       theme: 'light',
       canvasBackdropEnabled: true,
       canvasBackdropColor: '#fffce8',
@@ -50,6 +51,7 @@ describe('StorageManager & sanitization', () => {
     expect(updated.penOnlyMode).toBe(true);
     expect(updated.toolbarPosition).toEqual({ x: -420, y: 36 });
     expect(updated.toolbarOrientation).toBe('vertical');
+    expect(updated.targetDisplay).toBe(2048);
     expect(updated.theme).toBe('light');
     expect(updated.canvasBackdropEnabled).toBe(true);
     expect(updated.canvasBackdropColor).toBe('#fffce8');
@@ -89,21 +91,19 @@ describe('StorageManager & sanitization', () => {
     expect(loaded?.appState.viewBackgroundColor).toBe('transparent');
   });
 
-  it('migrates legacy pre-alignment #22D3EE pen default to #1e1e1e and schema v2 width 2 to Thin (1)', () => {
+  it('enforces schema version 1 and preserves valid custom colors and stroke widths', () => {
     const clean = sanitizeSettings({
-      defaultPenColor: '#22D3EE',
-      defaultHighlighterColor: '#FACC15',
-    });
-
-    expect(clean.defaultPenColor).toBe('#1e1e1e');
-    expect(clean.defaultHighlighterColor).toBe('#f08c00');
-    expect(clean.defaultStrokeWidth).toBe(1);
-
-    const v2Clean = sanitizeSettings({
-      settingsSchemaVersion: 2,
+      defaultPenColor: '#ff44aa',
+      defaultHighlighterColor: '#a5d8ff',
       defaultStrokeWidth: 2,
+      targetDisplay: 'invalid-display' as unknown as number,
     });
-    expect(v2Clean.defaultStrokeWidth).toBe(1);
+
+    expect(clean.settingsSchemaVersion).toBe(1);
+    expect(clean.defaultPenColor).toBe('#ff44aa');
+    expect(clean.defaultHighlighterColor).toBe('#a5d8ff');
+    expect(clean.defaultStrokeWidth).toBe(2);
+    expect(clean.targetDisplay).toBe('primary');
   });
 
   it('returns null for malformed scene payloads', () => {

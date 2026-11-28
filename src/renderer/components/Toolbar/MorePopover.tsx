@@ -10,6 +10,7 @@ import {
   Keyboard,
   Lock,
   Minus,
+  Monitor,
   Moon,
   Power,
   Settings,
@@ -18,7 +19,13 @@ import {
   X,
 } from 'lucide-react';
 import { CANVAS_BACKGROUND_PRESETS } from '@shared/defaults';
-import type { ExcalidrawToolId, OverlayCommand, ThemeMode } from '@shared/types';
+import type {
+  ExcalidrawToolId,
+  MonitorInfo,
+  OverlayCommand,
+  TargetDisplayPreference,
+  ThemeMode,
+} from '@shared/types';
 import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { ExcalidrawLaserIcon } from './ExcalidrawIcons';
 
@@ -29,6 +36,9 @@ export interface MorePopoverProps {
   theme: ThemeMode;
   canvasBackdropEnabled: boolean;
   canvasBackdropColor: string;
+  displays?: ReadonlyArray<MonitorInfo>;
+  targetDisplay?: TargetDisplayPreference;
+  onSelectDisplay?: (target: TargetDisplayPreference) => void;
   onCommand: (cmd: OverlayCommand, focusAfter?: boolean) => void;
   onToggleZoomControls: () => void;
   onToggleTheme: () => void;
@@ -62,6 +72,9 @@ export function MorePopover({
   theme,
   canvasBackdropEnabled,
   canvasBackdropColor,
+  displays = [],
+  targetDisplay = 'primary',
+  onSelectDisplay,
   onCommand,
   onToggleZoomControls,
   onToggleTheme,
@@ -262,6 +275,43 @@ export function MorePopover({
             </div>
           )}
         </div>
+
+        {displays.length > 1 && onSelectDisplay && (
+          <div className="rounded-md px-2.5 py-1.5">
+            <div className="mb-1.5 flex items-center gap-2 text-[var(--ex-on-surface)]">
+              <Monitor className="h-3.5 w-3.5 text-[var(--ex-text-muted)]" />
+              <span>Display</span>
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <button
+                type="button"
+                onClick={() => onSelectDisplay('primary')}
+                className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                  targetDisplay === 'primary'
+                    ? 'bg-[var(--ex-primary-container)] text-[var(--ex-on-primary-container)]'
+                    : 'bg-[var(--ex-surface-mid)] text-[var(--ex-text-muted)] hover:text-[var(--ex-on-surface)]'
+                }`}
+              >
+                Main
+              </button>
+              {displays.map((d, index) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  title={`Display ${index + 1}${d.isPrimary ? ' (Main)' : ''} · ${d.bounds.width}×${d.bounds.height}`}
+                  onClick={() => onSelectDisplay(d.id)}
+                  className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                    targetDisplay === d.id
+                      ? 'bg-[var(--ex-primary-container)] text-[var(--ex-on-primary-container)]'
+                      : 'bg-[var(--ex-surface-mid)] text-[var(--ex-text-muted)] hover:text-[var(--ex-on-surface)]'
+                  }`}
+                >
+                  Display {index + 1}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <button
           type="button"

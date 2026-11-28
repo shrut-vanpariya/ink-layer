@@ -1,12 +1,13 @@
-import type { AppSettings } from '@shared/types';
+import type { AppSettings, MonitorInfo } from '@shared/types';
 import { SwitchControl } from '../ui/SwitchControl';
 
 interface GeneralTabProps {
   settings: AppSettings;
+  displays: ReadonlyArray<MonitorInfo>;
   onUpdate: (partial: Partial<AppSettings>) => void;
 }
 
-export function GeneralTab({ settings, onUpdate }: GeneralTabProps) {
+export function GeneralTab({ settings, displays, onUpdate }: GeneralTabProps) {
   return (
     <div className="space-y-3">
       <h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--ex-text-muted)]">
@@ -91,6 +92,46 @@ export function GeneralTab({ settings, onUpdate }: GeneralTabProps) {
               }`}
             >
               {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="ex-island flex flex-wrap items-center justify-between gap-4 p-4">
+        <div>
+          <div className="text-sm font-medium text-[var(--ex-on-surface)]">
+            Target Display
+          </div>
+          <div className="text-xs text-[var(--ex-text-muted)]">
+            Choose which monitor the transparent overlay and floating toolbar cover.
+          </div>
+        </div>
+        <div className="flex flex-wrap rounded-lg bg-[var(--ex-surface-mid)] p-0.5">
+          <button
+            type="button"
+            onClick={() => onUpdate({ targetDisplay: 'primary' })}
+            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              settings.targetDisplay === 'primary'
+                ? 'bg-[var(--ex-primary-container)] text-[var(--ex-on-primary-container)]'
+                : 'text-[var(--ex-text-muted)] hover:bg-[var(--ex-surface-high)] hover:text-[var(--ex-on-surface)]'
+            }`}
+          >
+            Primary (Auto)
+          </button>
+          {displays.map((d, index) => (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => onUpdate({ targetDisplay: d.id })}
+              title={`${d.bounds.width}×${d.bounds.height} (${Math.round(d.scaleFactor * 100)}% scale)`}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                settings.targetDisplay === d.id
+                  ? 'bg-[var(--ex-primary-container)] text-[var(--ex-on-primary-container)]'
+                  : 'text-[var(--ex-text-muted)] hover:bg-[var(--ex-surface-high)] hover:text-[var(--ex-on-surface)]'
+              }`}
+            >
+              Display {index + 1}
+              {d.isPrimary ? ' (Main)' : ''} · {d.bounds.width}×{d.bounds.height}
             </button>
           ))}
         </div>

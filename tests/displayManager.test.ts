@@ -11,10 +11,12 @@ vi.mock('electron', () => ({
 
 import {
   clampWindowToWorkAreas,
+  computeOverlayTargetBounds,
   computePopoverWindowBounds,
   computeVirtualDesktopBounds,
   findNearestDisplayWorkArea,
   getDefaultToolbarPosition,
+  resolveTargetDisplay,
 } from '../src/main/displays/displayManager';
 import type { MonitorInfo } from '../src/shared/types';
 
@@ -142,5 +144,28 @@ describe('displayManager', () => {
     expect(popBounds.x).toBe(1466 - 272 - 4);
     expect(popBounds.y).toBeGreaterThan(400);
     expect(popBounds.y + popBounds.height).toBeLessThanOrEqual(864 - 4);
+  });
+
+  it('resolves target display with primary fallback', () => {
+    const displays: MonitorInfo[] = [
+      {
+        id: 10,
+        bounds: { x: 0, y: 0, width: 1536, height: 864 },
+        workArea: { x: 0, y: 0, width: 1536, height: 816 },
+        scaleFactor: 1.25,
+        isPrimary: true,
+      },
+      {
+        id: 20,
+        bounds: { x: 1536, y: 0, width: 1920, height: 1080 },
+        workArea: { x: 1584, y: 0, width: 1872, height: 1080 },
+        scaleFactor: 1,
+        isPrimary: false,
+      },
+    ];
+
+    expect(resolveTargetDisplay('primary', displays)?.id).toBe(10);
+    expect(computeOverlayTargetBounds(20, displays)).toEqual(displays[1]!.bounds);
+    expect(computeOverlayTargetBounds(999, displays)).toEqual(displays[0]!.bounds);
   });
 });
